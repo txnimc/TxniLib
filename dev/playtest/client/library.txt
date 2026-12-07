@@ -1,0 +1,20 @@
+# TxniLib's own API, used the way a mod built on it does (src/main/java/toni/lib/selftest/SelfTest.java):
+# a ToniPacket from the server to the client, a ConfigBase spec, an AnimationTimeline, VersionUtils.
+
+cmd gamemode creative @a
+wait 40
+
+java mod_loaded
+java resource
+java config_spec
+java fade_alpha
+
+java ping_send 41
+wait 20
+java ping_received 41
+java ping_send 7
+wait 20
+java ping_received 7
+
+logged selftest_registered /\[selftest\] ping packet registered/
+logged director_ran /\[playtest\] finished/

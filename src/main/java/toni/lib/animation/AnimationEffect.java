@@ -1,7 +1,5 @@
 package toni.lib.animation;
 
-import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.Mth;
 import toni.lib.animation.easing.EasingType;
@@ -11,14 +9,10 @@ import java.util.function.Function;
 
 public class AnimationEffect implements IAnimationEffect {
 
-    @Getter @Setter
     public float in;
-    @Getter @Setter
     public float out;
 
-    @Getter @Setter
     public float intensity;
-    @Getter @Setter
     public float speed;
 
     public Type type;
@@ -57,4 +51,16 @@ public class AnimationEffect implements IAnimationEffect {
             }
         }
     }
+
+    public float getIn() { return in; }
+    public void setIn(float in) { this.in = in; }
+
+    public float getOut() { return out; }
+    public void setOut(float out) { this.out = out; }
+
+    public float getIntensity() { return intensity; }
+    public void setIntensity(float intensity) { this.intensity = intensity; }
+
+    public float getSpeed() { return speed; }
+    public void setSpeed(float speed) { this.speed = speed; }
 }

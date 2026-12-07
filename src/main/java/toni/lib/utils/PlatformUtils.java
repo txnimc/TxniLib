@@ -1,82 +1,97 @@
 package toni.lib.utils;
 
-#if FABRIC
-import net.fabricmc.loader.api.FabricLoader;
+//? fabric {
 import net.fabricmc.api.EnvType;
-#elif FORGE
+import net.fabricmc.loader.api.FabricLoader;
+//?}
+//? forge {
+/*import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.loading.FMLLoader;
 import net.minecraftforge.fml.loading.LoadingModList;
 import net.minecraftforge.fml.loading.moddiscovery.ModInfo;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.loading.FMLLoader;
-#else
+*///?}
+//? neoforge {
+/*import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.fml.loading.moddiscovery.ModInfo;
-import net.neoforged.fml.loading.FMLLoader;
-import net.neoforged.api.distmarker.Dist;
-#endif
+*///?}
 
+/**
+ * Loader questions that need no mod instance, so they also work before any mod is constructed (mixin plugins,
+ * static initializers).
+ */
 public class PlatformUtils {
 
     public static boolean isDedicatedServer() {
-        #if FABRIC
+        //? fabric {
         return FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER;
-        #elif NEO
-        return FMLLoader.getDist() == Dist.DEDICATED_SERVER;
-        #else
-        return FMLLoader.getDist() == Dist.DEDICATED_SERVER;
-        #endif
+        //?}
+        //? if neoforge && >=26.1 {
+        /*return FMLLoader.getCurrent().getDist() == Dist.DEDICATED_SERVER;
+        *///?}
+        //? if forge || (neoforge && <26.1) {
+        /*return FMLLoader.getDist() == Dist.DEDICATED_SERVER;
+        *///?}
     }
 
     public static boolean isModLoaded(String modid) {
-        #if FABRIC
+        //? fabric {
         return FabricLoader.getInstance().isModLoaded(modid);
-        #else
-        if (ModList.get() == null) {
+        //?}
+        //? if neoforge && >=26.1 {
+        /*if (ModList.get() == null) {
+            return FMLLoader.getCurrent().getLoadingModList().getMods().stream().map(ModInfo::getModId).anyMatch(modid::equals);
+        }
+        return ModList.get().isLoaded(modid);
+        *///?}
+        //? if forge || (neoforge && <26.1) {
+        /*if (ModList.get() == null) {
             return LoadingModList.get().getMods().stream().map(ModInfo::getModId).anyMatch(modid::equals);
         }
         return ModList.get().isLoaded(modid);
-        #endif
+        *///?}
     }
 
     public static String getModName(String modId) {
-        #if FORGELIKE
-        return ModList.get().getModContainerById(modId).map(container -> container.getModInfo().getDisplayName()).orElse(modId);
-        #else
+        //? fabric {
         return FabricLoader.getInstance().getModContainer(modId).map(container -> container.getMetadata().getName()).orElse(modId);
-        #endif
+        //?} else {
+        /*return ModList.get().getModContainerById(modId).map(container -> container.getModInfo().getDisplayName()).orElse(modId);
+        *///?}
     }
 
     public static boolean isFabric() {
-        #if FABRIC
+        //? fabric {
         return true;
-        #else
-        return false;
-        #endif
+        //?} else {
+        /*return false;
+        *///?}
     }
 
     public static boolean isForge() {
-        #if FORGE
-        return true;
-        #else
+        //? forge {
+        /*return true;
+        *///?} else {
         return false;
-        #endif
+        //?}
     }
 
     public static boolean isNeo() {
-        #if NEO
-        return true;
-        #else
+        //? neoforge {
+        /*return true;
+        *///?} else {
         return false;
-        #endif
+        //?}
     }
 
     public static boolean isForgelike() {
-        #if FORGELIKE
-        return true;
-        #else
+        //? fabric {
         return false;
-        #endif
+        //?} else {
+        /*return true;
+        *///?}
     }
 }

@@ -1,8 +1,6 @@
 package toni.lib.animation;
 
 import it.unimi.dsi.fastutil.doubles.Double2DoubleFunction;
-import lombok.Getter;
-import lombok.Setter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.Mth;
 import toni.lib.animation.easing.EasingFunctionArgs;
@@ -18,14 +16,10 @@ public class Transition implements IAnimationEffect {
 
     private AnimationTimeline parent;
 
-    @Getter @Setter
     private float in;
-    @Getter @Setter
     private float out;
 
-    @Getter @Setter
     private float startValue;
-    @Getter @Setter
     private float endValue;
 
     private EasingType easingFunctionTypeCache;
@@ -92,6 +86,15 @@ public class Transition implements IAnimationEffect {
         return (float) Mth.lerp(lerp, startValue, endValue);
     }
 
+    public float getIn() { return in; }
+    public void setIn(float in) { this.in = in; }
 
+    public float getOut() { return out; }
+    public void setOut(float out) { this.out = out; }
+
+    public float getStartValue() { return startValue; }
+    public void setStartValue(float startValue) { this.startValue = startValue; }
+
+    public float getEndValue() { return endValue; }
+    public void setEndValue(float endValue) { this.endValue = endValue; }
 }
-

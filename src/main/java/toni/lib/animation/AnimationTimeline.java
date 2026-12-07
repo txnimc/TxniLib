@@ -1,9 +1,7 @@
 package toni.lib.animation;
 
 import io.netty.buffer.ByteBuf;
-import lombok.Getter;
-import lombok.Setter;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.Mth;
 import toni.lib.utils.ColorUtils;
@@ -17,7 +15,6 @@ import java.util.List;
 public class AnimationTimeline {
     public final float duration;
 
-    @Getter @Setter
     private float current;
     private AnimationKeyframe effected_keyframe = new AnimationKeyframe();
     private AnimationKeyframe keyframe = new AnimationKeyframe();
@@ -41,15 +38,20 @@ public class AnimationTimeline {
         effected_keyframe.encode(buffer);
         keyframe.encode(buffer);
 
-        buffer.writeMap(transitions, FriendlyByteBuf::writeEnum, (buf, val) -> {
-            buf.writeVarInt(val.size());
-            val.forEach(i -> i.encode(buf));
-        });
+        // same bytes as FriendlyByteBuf.writeMap, which 26.3 no longer has
+        buffer.writeVarInt(transitions.size());
+        for (var entry : transitions.entrySet()) {
+            buffer.writeEnum(entry.getKey());
+            buffer.writeVarInt(entry.getValue().size());
+            entry.getValue().forEach(i -> i.encode(buffer));
+        }
 
-        buffer.writeMap(effects, FriendlyByteBuf::writeEnum, (buf, val) -> {
-            buf.writeVarInt(val.size());
-            val.forEach(i -> i.encode(buf));
-        });
+        buffer.writeVarInt(effects.size());
+        for (var entry : effects.entrySet()) {
+            buffer.writeEnum(entry.getKey());
+            buffer.writeVarInt(entry.getValue().size());
+            entry.getValue().forEach(i -> i.encode(buffer));
+        }
     }
 
     public static AnimationTimeline decode(FriendlyByteBuf buffer) {
@@ -58,23 +60,25 @@ public class AnimationTimeline {
         var effected_keyframe = AnimationKeyframe.decode(buffer);
         var keyframe = AnimationKeyframe.decode(buffer);
 
-        var transitions = buffer.readMap(enumClass -> buffer.readEnum(Binding.class), (buf) -> {
+        var transitions = new HashMap<Binding, List<Transition>>();
+        for (int count = buffer.readVarInt(); count > 0; count--) {
+            var binding = buffer.readEnum(Binding.class);
             var size = buffer.readVarInt();
             var list = new ArrayList<Transition>();
-            for (int i = 0; i < size; i++) {
-                list.add(Transition.decode(buf));
-            }
-            return list;
-        });
+            for (int i = 0; i < size; i++)
+                list.add(Transition.decode(buffer));
+            transitions.put(binding, list);
+        }
 
-        var effects = buffer.readMap(enumClass -> buffer.readEnum(Binding.class), (buf) -> {
+        var effects = new HashMap<Binding, List<AnimationEffect>>();
+        for (int count = buffer.readVarInt(); count > 0; count--) {
+            var binding = buffer.readEnum(Binding.class);
             var size = buffer.readVarInt();
             var list = new ArrayList<AnimationEffect>();
-            for (int i = 0; i < size; i++) {
-                list.add(AnimationEffect.decode(buf));
-            }
-            return list;
-        });
+            for (int i = 0; i < size; i++)
+                list.add(AnimationEffect.decode(buffer));
+            effects.put(binding, list);
+        }
 
         var ths = new AnimationTimeline(duration);
         ths.current = current;
@@ -123,7 +127,7 @@ public class AnimationTimeline {
         return effected_keyframe;
     }
 
-    public AnimationKeyframe applyPose(GuiGraphics context, float objectWidth, float objectHeight) {
+    public AnimationKeyframe applyPose(GuiGraphicsExtractor context, float objectWidth, float objectHeight) {
         var key = getKeyframe();
 
         PoseUtils.applyScale(context, key.size);
@@ -246,6 +250,7 @@ public class AnimationTimeline {
     public AnimationTimeline waveEffect() {
         return waveEffect(Binding.zRot, 2.5f, 5f, 0f, duration);
     }
+
+    public float getCurrent() { return current; }
+    public void setCurrent(float current) { this.current = current; }
 }
-
-

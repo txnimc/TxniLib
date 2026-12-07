@@ -1,43 +1,35 @@
 package toni.lib.utils;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
+/** Calls whose spelling changed between Minecraft versions. Before 1.21.11 {@code Identifier} is {@code ResourceLocation}. */
 public class VersionUtils
 {
-    public static ResourceLocation resource(String modid, String path) {
-        #if AFTER_21_1
-        return ResourceLocation.fromNamespaceAndPath(modid, path);
-        #else
-        return new ResourceLocation(modid, path);
-        #endif
+    public static Identifier resource(String modid, String path) {
+        //? if >=1.21 {
+        return Identifier.fromNamespaceAndPath(modid, path);
+        //?} else {
+        /*return new Identifier(modid, path);
+        *///?}
     }
 
-    public static ResourceLocation resource(String path) {
-        #if AFTER_21_1
-        return ResourceLocation.parse(path);
-        #else
-        return new ResourceLocation(path);
-        #endif
+    public static Identifier resource(String path) {
+        //? if >=1.21 {
+        return Identifier.parse(path);
+        //?} else {
+        /*return new Identifier(path);
+        *///?}
     }
 
     public static Component text(String str) {
-        #if AFTER_21_1
         return Component.literal(str);
-        #else
-        return Component.literal(str);
-        #endif
     }
 
     public static Level level(Entity entity)
     {
-        #if AFTER_20_1
         return entity.level();
-        #else
-        return entity.level;
-        #endif
-
     }
 }

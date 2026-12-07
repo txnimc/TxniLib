@@ -1,21 +1,26 @@
 package toni.lib.config;
 
-#if after_21_1
+//? if >=1.21 {
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.*;
-#else
-import net.minecraftforge.common.ForgeConfigSpec;
+//?} else {
+/*import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.ForgeConfigSpec.*;
-#endif
+*///?}
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public abstract class ConfigBase {
 
-    public #if after_21_1 ModConfigSpec #else ForgeConfigSpec #endif specification;
+    //? if >=1.21 {
+    public ModConfigSpec specification;
+    //?} else {
+    /*public ForgeConfigSpec specification;
+    *///?}
 
     protected int depth;
     protected List<CValue<?, ?>> allValues;
@@ -47,6 +52,18 @@ public abstract class ConfigBase {
     protected static interface IValueProvider<V, T extends ConfigValue<V>> extends Function<Builder, T>
     {
 
+    }
+
+    protected ConfigString s(String current, String name, String... comment) {
+        return new ConfigString(name, current, comment);
+    }
+
+    protected ConfigStringList list(List<String> current, String name, String... comment) {
+        return new ConfigStringList(name, current, comment);
+    }
+
+    protected ConfigStringList list(List<String> current, String name, Predicate<Object> validator, String... comment) {
+        return new ConfigStringList(name, current, validator, comment);
     }
 
     protected ConfigBool b(boolean current, String name, String... comment) {
@@ -179,6 +196,22 @@ public abstract class ConfigBase {
             super(name, builder -> builder.defineEnum(name, defaultValue), comment);
         }
 
+    }
+
+    public class ConfigString extends CValue<String, ConfigValue<String>> {
+        public ConfigString(String name, String defaultValue, String... comment) {
+            super(name, builder ->  builder.define(name, defaultValue), comment);
+        }
+    }
+
+    public class ConfigStringList extends CValue<List<? extends String>, ConfigValue<List<? extends String>>> {
+        public ConfigStringList(String name, List<String> defaultValue, String... comment) {
+            super(name, builder ->  builder.defineList(name, defaultValue, (arg) -> true), comment);
+        }
+
+        public ConfigStringList(String name, List<String> defaultValue, Predicate<Object> validator, String... comment) {
+            super(name, builder ->  builder.defineList(name, defaultValue, validator), comment);
+        }
     }
 
     public class ConfigFloat extends CValue<Double, DoubleValue> {
