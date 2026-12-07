@@ -14,10 +14,8 @@ import java.util.List;
 
 //? if >=1.21 {
 import net.minecraft.network.codec.StreamCodec;
-import net.neoforged.neoforge.common.ModConfigSpec;
 //?} else {
 /*import toni.lib.networking.codecs.StreamCodec;
-import net.minecraftforge.common.ForgeConfigSpec;
 *///?}
 
 /**
@@ -76,17 +74,25 @@ public final class SelfTest {
         }
     }
 
-    /** Builds the test config's spec; returns a description of the result. Throws if the config classes are missing. */
-    public static String buildConfig() {
-        TestConfig config = new TestConfig();
-        //? if >=1.21 {
-        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
-        //?} else {
-        /*ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
-        *///?}
-        config.registerAll(builder);
-        config.specification = builder.build();
-        return config.specification.getClass().getName();
+    /**
+     * Loads the test config from a file of its own in the config folder, changes a value, saves, and loads it again
+     * the way a mod does when the game starts; returns a description. Throws when something is off.
+     */
+    public static String buildConfig() throws java.io.IOException {
+        java.nio.file.Path file = PlatformUtils.configDir().resolve("txnilib-selftest.toml");
+        java.nio.file.Files.deleteIfExists(file);
+        TestConfig config = ConfigBase.load(file, TestConfig::new);
+        if (config.number.get() != 3 || !config.flag.get()) throw new IllegalStateException("defaults not set");
+        config.number.set(7);
+        config.easing.set(EasingType.Linear);
+        config.save();
+        TestConfig again = ConfigBase.load(file, TestConfig::new);
+        String text = java.nio.file.Files.readString(file);
+        java.nio.file.Files.deleteIfExists(file);
+        if (again.number.get() != 7 || again.easing.get() != EasingType.Linear || !again.names.get().equals(List.of("a", "b")))
+            throw new IllegalStateException("values not read back: " + text);
+        if (!text.contains("[general]")) throw new IllegalStateException("no [general] table: " + text);
+        return "saved and read back " + file.getFileName() + " (" + text.length() + " chars)";
     }
 
     /** A timeline that fades in over the first second: returns the alpha (0-255) at the given time. */

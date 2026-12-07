@@ -8,6 +8,7 @@ import net.fabricmc.loader.api.FabricLoader;
 /*import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLLoader;
+import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.fml.loading.LoadingModList;
 import net.minecraftforge.fml.loading.moddiscovery.ModInfo;
 *///?}
@@ -15,6 +16,7 @@ import net.minecraftforge.fml.loading.moddiscovery.ModInfo;
 /*import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.fml.loading.moddiscovery.ModInfo;
 *///?}
@@ -34,6 +36,15 @@ public class PlatformUtils {
         *///?}
         //? if forge || (neoforge && <26.1) {
         /*return FMLLoader.getDist() == Dist.DEDICATED_SERVER;
+        *///?}
+    }
+
+    /** The game's config folder. */
+    public static java.nio.file.Path configDir() {
+        //? fabric {
+        return FabricLoader.getInstance().getConfigDir();
+        //?} else {
+        /*return FMLPaths.CONFIGDIR.get();
         *///?}
     }
 

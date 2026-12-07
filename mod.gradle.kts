@@ -7,9 +7,7 @@
 val t = extra["target"] as ModTarget
 
 dependencies {
-    // Fabric: networking (ToniPacket) goes through Fabric API. The config classes (ConfigBase) come from Forge Config
-    // API Port, which is in deps.compile_mods / deps.dev_mods of every Fabric target. Both are required mods there
-    // (fabric.mod.json "depends"); NeoForge and Forge have both built in.
+    // Fabric: networking (ToniPacket) goes through Fabric API, a required mod there (fabric.mod.json "depends").
     if (t.loader == "fabric") {
         t.modConfiguration("implementation")("net.fabricmc.fabric-api:fabric-api:${t.prop("deps.fabric_api")}")
     }
