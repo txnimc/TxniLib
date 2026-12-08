@@ -1,4 +1,4 @@
-package toni.lib.selftest;
+package toni.lib.playtest;
 
 import net.minecraft.network.FriendlyByteBuf;
 import toni.lib.TxniLib;
@@ -19,13 +19,10 @@ import net.minecraft.network.codec.StreamCodec;
 *///?}
 
 /**
- * TxniLib using its own API the way a mod built on it does, so the playtests have something to check. Only switched
- * on inside a playtest run (dev/playtest): in normal play nothing here is registered or loaded.
+ * TxniLib using its own API the way a mod built on it does, so the playtests have something to check. Lives in the
+ * playtest source set: {@code TxniLib.playtestHook} calls it in playtest runs, the release jar does not have it.
  */
 public final class SelfTest {
-    public static final boolean ENABLED = System.getProperty(TxniLib.MOD_ID + ".playtest.pidfile") != null
-        || System.getProperty(TxniLib.MOD_ID + ".playtest.out") != null;
-
     /** The value of the last ping the client received, or -1. */
     public static volatile int lastPing = -1;
 

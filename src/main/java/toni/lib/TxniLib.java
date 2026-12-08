@@ -1,8 +1,6 @@
 package toni.lib;
 
 import toni.lib.platform.Platform;
-import toni.lib.playtest.PlaytestBoot;
-import toni.lib.selftest.SelfTest;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -26,8 +24,21 @@ public final class TxniLib {
 
     public static void init(Platform platform) {
         Platform.set(platform);
-        PlaytestBoot.init();
-        if (SelfTest.ENABLED) SelfTest.init();
+        playtestHook("init");
         LOG.info("{} loaded on {}", NAME, platform.loader());
+    }
+
+    /**
+     * Playtest runs only (dev/playtest): calls the playtest source set's {@code SelfTest}, which has to register its
+     * packet while the mod loads. That class is never part of the release jar.
+     */
+    static void playtestHook(String method) {
+        if (System.getProperty("comparator.playtest.mod") == null) return;
+        try {
+            Class.forName("toni.lib.playtest.SelfTest").getMethod(method).invoke(null);
+        } catch (ClassNotFoundException ignored) {
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }
