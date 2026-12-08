@@ -1,4 +1,5 @@
 [
   {"regex": "\\bIdentifier\\b", "to": "ResourceLocation", "when": "<1.21.11"},
-  {"regex": "\\bGuiGraphicsExtractor\\b", "to": "GuiGraphics", "when": "<26.1"}
+  {"regex": "\\bGuiGraphicsExtractor\\b", "to": "GuiGraphics", "when": "<26.1"},
+  {"from": "Math.clamp(", "to": "Mth.clamp(", "when": "<26.4"}
 ]

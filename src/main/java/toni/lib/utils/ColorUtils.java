@@ -46,11 +46,11 @@ public class ColorUtils {
     }
 
     public static int scaleRGB(int color, float redScale, float greenScale, float blueScale) {
-        return color(alpha(color), Mth.clamp((int)((float)red(color) * redScale), 0, 255), Mth.clamp((int)((float)green(color) * greenScale), 0, 255), Mth.clamp((int)((float)blue(color) * blueScale), 0, 255));
+        return color(alpha(color), Math.clamp((int)((float)red(color) * redScale), 0, 255), Math.clamp((int)((float)green(color) * greenScale), 0, 255), Math.clamp((int)((float)blue(color) * blueScale), 0, 255));
     }
 
     public static int scaleRGB(int color, int scale) {
-        return color(alpha(color), (int) Mth.clamp((long)red(color) * (long)scale / 255L, 0L, 255L), (int) Mth.clamp((long)green(color) * (long)scale / 255L, 0L, 255L), (int) Mth.clamp((long)blue(color) * (long)scale / 255L, 0L, 255L));
+        return color(alpha(color), (int) Math.clamp((long)red(color) * (long)scale / 255L, 0L, 255L), (int) Math.clamp((long)green(color) * (long)scale / 255L, 0L, 255L), (int) Math.clamp((long)blue(color) * (long)scale / 255L, 0L, 255L));
     }
 
     public static int greyscale(int color) {

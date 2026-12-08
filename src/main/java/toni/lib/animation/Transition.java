@@ -75,10 +75,10 @@ public class Transition implements IAnimationEffect {
     }
 
     public float eval(Binding binding, float current) {
-        var lerp = Mth.clamp((double) (current - in) / (out - in), 0f, 1f);
+        var lerp = Math.clamp((double) (current - in) / (out - in), 0f, 1f);
         lerp = easingFunction.apply(lerp);
 
-        lerp = Mth.clamp(lerp, 0, 1f);
+        lerp = Math.clamp(lerp, 0, 1f);
 
         if (binding == Binding.Color)
             return ColorUtils.lerp((float) lerp, (int) startValue, (int) endValue);

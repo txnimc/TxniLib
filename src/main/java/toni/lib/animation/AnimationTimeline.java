@@ -143,7 +143,7 @@ public class AnimationTimeline {
     public int getColor() {
         var keyframe = getKeyframe();
         return ColorUtils.color(
-                Mth.clamp((int) (keyframe.alpha * 255 + 5), 0, 255),
+                Math.clamp((int) (keyframe.alpha * 255 + 5), 0, 255),
                 ColorUtils.red((int) keyframe.color),
                 ColorUtils.green((int) keyframe.color),
                 ColorUtils.blue((int) keyframe.color));
