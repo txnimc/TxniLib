@@ -15,6 +15,12 @@ java ping_received 41
 java ping_send 7
 wait 20
 java ping_received 7
+java ping_can_send
+
+# client to server
+java pong_send 12
+wait 20
+java pong_received 12
 
 logged selftest_registered /\[selftest\] ping packet registered/
 logged director_ran /\[playtest\] finished/

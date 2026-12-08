@@ -18,6 +18,20 @@ public final class Checks implements CheckSet {
             });
             ol1v3.comparator.api.Checks.registerWithArgument("ping_received", arg -> ol1v3.comparator.api.Checks.result(
                 SelfTest.lastPing == Integer.parseInt(arg.trim()), "last ping " + SelfTest.lastPing));
+            ol1v3.comparator.api.Checks.registerWithArgument("pong_send", arg -> {
+                SelfTest.Pong pong = new SelfTest.Pong(Integer.parseInt(arg.trim()));
+                boolean can = pong.canSendToServer();
+                pong.sendToServer();
+                return ol1v3.comparator.api.Checks.result(can, can ? "sent " + pong.value : "the server does not take the packet");
+            });
+            ol1v3.comparator.api.Checks.registerWithArgument("pong_received", arg -> ol1v3.comparator.api.Checks.result(
+                SelfTest.lastPong == Integer.parseInt(arg.trim()), "last pong " + SelfTest.lastPong));
+            ol1v3.comparator.api.Checks.register("ping_can_send", () -> {
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                var player = server.getPlayerList().getPlayer(Minecraft.getInstance().player.getUUID());
+                boolean can = new SelfTest.Ping(0).canSend(player);
+                return ol1v3.comparator.api.Checks.result(can, "server can send to the client: " + can);
+            });
             ol1v3.comparator.api.Checks.register("config_spec", () -> {
                 try {
                     return ol1v3.comparator.api.Checks.result(true, SelfTest.buildConfig());

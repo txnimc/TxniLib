@@ -26,12 +26,17 @@ public final class SelfTest {
     /** The value of the last ping the client received, or -1. */
     public static volatile int lastPing = -1;
 
+    /** The value of the last pong the server received from a client, or -1. */
+    public static volatile int lastPong = -1;
+
     private SelfTest() {
     }
 
     /** Both sides, at mod init. */
     public static void init() {
         new Ping(0).registerType();
+        new Pong(0).registerServerType();
+        new Pong(0).registerServerHandler((packet, player) -> lastPong = packet.value);
         TxniLib.LOG.info("[selftest] ping packet registered, fabric={} forge={} neo={} dedicated={}", PlatformUtils.isFabric(),
             PlatformUtils.isForge(), PlatformUtils.isNeo(), PlatformUtils.isDedicatedServer());
     }
@@ -51,6 +56,19 @@ public final class SelfTest {
 
         public Ping(int value) {
             super(TxniLib.MOD_ID, "selftest_ping", PING_CODEC);
+            this.value = value;
+        }
+    }
+
+    /** Client to server. */
+    public static final class Pong extends ToniPacket<Pong> {
+        public static final StreamCodec<FriendlyByteBuf, Pong> PONG_CODEC =
+            StreamCodec.of((buf, packet) -> buf.writeVarInt(packet.value), buf -> new Pong(buf.readVarInt()));
+
+        public final int value;
+
+        public Pong(int value) {
+            super(TxniLib.MOD_ID, "selftest_pong", PONG_CODEC);
             this.value = value;
         }
     }

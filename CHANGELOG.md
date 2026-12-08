@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0
+
+- Client to server packets
+- Packets are only sent to sides that have the mod
+
 ## 2.0.0
 
 - Modernize on new template
