@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1
+
+- Updated to 26.4.1
+
 ## 2.1.0
 
 - Client to server packets
