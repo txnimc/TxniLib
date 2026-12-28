@@ -8,19 +8,31 @@ java mod_loaded
 java resource
 java config_spec
 java fade_alpha
+java timeline_copy
+java modifier
+java color
 
+# the client tells the server which packets it takes a moment after joining
+until java ping_can_send
 java ping_send 41
-wait 20
+until java ping_received 41
 java ping_received 41
 java ping_send 7
-wait 20
+until java ping_received 7
 java ping_received 7
 java ping_can_send
 
 # client to server
 java pong_send 12
-wait 20
+until java pong_received 12
 java pong_received 12
+
+# PoseUtils and AnimationTimeline.applyPose: look at the picture
+java pose_screen
+wait 10
+screen pose_screen PoseScreen
+shot poses
+close
 
 logged selftest_registered /\[selftest\] ping packet registered/
 logged director_ran /\[playtest\] finished/

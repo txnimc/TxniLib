@@ -2,7 +2,7 @@ package toni.lib.utils;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
+import com.mojang.math.Vector3f;
 
 public class ColorUtils {
     public static int alpha(int color) {
@@ -59,11 +59,16 @@ public class ColorUtils {
     }
 
     public static int lerp(float delta, int color1, int color2) {
-        int i = Mth.lerpInt(delta, alpha(color1), alpha(color2));
-        int j = Mth.lerpInt(delta, red(color1), red(color2));
-        int k = Mth.lerpInt(delta, green(color1), green(color2));
-        int l = Mth.lerpInt(delta, blue(color1), blue(color2));
+        int i = lerpInt(delta, alpha(color1), alpha(color2));
+        int j = lerpInt(delta, red(color1), red(color2));
+        int k = lerpInt(delta, green(color1), green(color2));
+        int l = lerpInt(delta, blue(color1), blue(color2));
         return color(i, j, k, l);
+    }
+
+    /** Mth.lerpInt, which these versions do not have yet. */
+    private static int lerpInt(float delta, int start, int end) {
+        return start + Mth.floor(delta * (float) (end - start));
     }
 
     public static int opaque(int color) {

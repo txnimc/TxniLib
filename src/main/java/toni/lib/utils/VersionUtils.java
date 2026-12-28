@@ -22,6 +22,6 @@ public class VersionUtils
 
     public static Level level(Entity entity)
     {
-        return entity.level();
+        return entity.level;
     }
 }

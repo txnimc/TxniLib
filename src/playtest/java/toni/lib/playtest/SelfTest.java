@@ -99,6 +99,13 @@ public final class SelfTest {
         config.save();
         TestConfig again = ConfigBase.load(file, TestConfig::new);
         String text = java.nio.file.Files.readString(file);
+        java.nio.file.Files.writeString(file, "[general]\n\tnumber = 99\n\tratio = 1\n\teasing = \"linear\" # a comment\n"
+            + "\tname = 'x # \\u'\n\tnames = [\"one\",\n\t\t\"two\"]\n");
+        TestConfig edited = ConfigBase.load(file, TestConfig::new);
+        String corrected = java.nio.file.Files.readString(file);
+        if (edited.number.get() != 3 || edited.ratio.getF() != 1f || edited.easing.get() != EasingType.Linear || !edited.names.get().equals(List.of("one", "two"))
+            || !corrected.contains("number = 3") || !corrected.contains("flag = true"))
+            throw new IllegalStateException("a file edited by hand is not read or corrected: " + corrected);
         java.nio.file.Files.deleteIfExists(file);
         if (again.number.get() != 7 || again.easing.get() != EasingType.Linear || !again.names.get().equals(List.of("a", "b")))
             throw new IllegalStateException("values not read back: " + text);
@@ -112,6 +119,33 @@ public final class SelfTest {
             .transition(Binding.Size, 0f, 2f, 1f, 2f, EasingType.Linear);
         timeline.advancePlayhead(time);
         return timeline.getColor() >>> 24;
+    }
+
+    /** A timeline sent through a buffer, as Immersive Messages does: the state after it, or null when the copy differs. */
+    public static String timelineCopy() {
+        AnimationTimeline timeline = AnimationTimeline.builder(4f).fadein(1f).fadeout(1f).transition(Binding.Size, 0.5f, 1.5f, 1f, 2f, EasingType.EaseInCubic).waveEffect().withColor(255, 10, 20, 30);
+        timeline.advancePlayhead(0.55f);
+        FriendlyByteBuf buf = new FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        timeline.encode(buf);
+        AnimationTimeline copy = AnimationTimeline.decode(buf);
+        String a = state(timeline), b = state(copy);
+        return a.equals(b) && buf.readableBytes() == 0 ? a : null;
+    }
+
+    private static String state(AnimationTimeline timeline) {
+        toni.lib.animation.AnimationKeyframe key = timeline.getKeyframe();
+        return key.alpha + " " + key.size + " " + key.rotZ + " " + Integer.toHexString(timeline.getColor());
+    }
+
+    /** Puts a modifier on an attribute and takes it off again: its UUID, or null when that did not work. */
+    public static String modifier(net.minecraft.world.entity.ai.attributes.AttributeInstance attribute) {
+        toni.lib.modifiers.ModifierDefinition modifier = new toni.lib.modifiers.ModifierDefinition(TxniLib.MOD_ID, "selftest");
+        double before = attribute.getValue();
+        modifier.addPermanentModifier(attribute, 2);
+        String id = attribute.getModifiers().stream().filter(m -> m.getName().equals("selftest")).map(m -> m.getId().toString()).findFirst().orElse(null);
+        double with = attribute.getValue();
+        modifier.removeModifier(attribute);
+        return with == before + 2 && attribute.getValue() == before ? id : null;
     }
 
     public static String resource() {

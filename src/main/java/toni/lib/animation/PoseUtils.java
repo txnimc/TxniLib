@@ -1,7 +1,7 @@
 package toni.lib.animation;
 
 import toni.lib.legacy.GuiGraphicsExtractor;
-import org.joml.Quaternionf;
+import com.mojang.math.Quaternion;
 
 /**
  * Moves the GUI pose for an animated object. Since 26.1 the GUI pose is 2D ({@code GuiGraphicsExtractor}): rotation
@@ -21,7 +21,7 @@ public class PoseUtils {
         var width = objectWidth / 2f;
         var height = objectHeight / 2f;
 
-        var quat = new Quaternionf().rotationXYZ(0 * d2r, rotY * d2r, 0 * d2r);
+        var quat = new Quaternion(0 * d2r, rotY * d2r, 0 * d2r, false);
         context.pose().translate(width, height, 0);
         context.pose().mulPose(quat);
         context.pose().translate(-width, -height, 0);
@@ -32,7 +32,7 @@ public class PoseUtils {
         var width = objectWidth / 2f;
         var height = objectHeight / 2f;
 
-        var quat = new Quaternionf().rotationXYZ(rotX * d2r, d2r, 0 * d2r);
+        var quat = new Quaternion(rotX * d2r, d2r, 0 * d2r, false);
         context.pose().translate(width, height, 0);
         context.pose().mulPose(quat);
         context.pose().translate(-width, -height, 0);
@@ -43,7 +43,7 @@ public class PoseUtils {
         var width = objectWidth / 2f;
         var height = objectHeight / 2f;
 
-        var quat = new Quaternionf().rotationXYZ(0 * d2r, d2r, rotX * d2r);
+        var quat = new Quaternion(0 * d2r, d2r, rotX * d2r, false);
         context.pose().translate(width, height, 0);
         context.pose().mulPose(quat);
         context.pose().translate(-width, -height, 0);

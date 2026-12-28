@@ -7,6 +7,8 @@ import ol1v3.comparator.api.CheckSet;
 
 /** TxniLib's playtest checks (`java <name>` in dev/playtest scripts). Only part of dev runs, never of the release jar. */
 public final class Checks implements CheckSet {
+    private static final String UUID = "a4b25c1f-2672-43fe-b4f4-faaf8ea235ee";
+
     @Override
     public void register() {
             ol1v3.comparator.api.Checks.registerWithArgument("ping_send", arg -> {
@@ -43,6 +45,23 @@ public final class Checks implements CheckSet {
                 int start = SelfTest.fadeAlpha(0f), half = SelfTest.fadeAlpha(0.5f), end = SelfTest.fadeAlpha(2f);
                 return ol1v3.comparator.api.Checks.result(start <= 10 && half > 100 && half < 160 && end == 255,
                     "alpha " + start + " / " + half + " / " + end);
+            });
+            ol1v3.comparator.api.Checks.register("timeline_copy", () -> {
+                String state = SelfTest.timelineCopy();
+                return ol1v3.comparator.api.Checks.result(state != null, "through a buffer: " + state);
+            });
+            ol1v3.comparator.api.Checks.register("modifier", () -> {
+                String id = SelfTest.modifier(Minecraft.getInstance().player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH));
+                // the UUID the same modifier gets on 1.20.1
+                return ol1v3.comparator.api.Checks.result(UUID.equals(id), "modifier " + id);
+            });
+            ol1v3.comparator.api.Checks.register("color", () -> {
+                int mid = toni.lib.utils.ColorUtils.lerp(0.5f, 0xff000000, 0xffff8040), dark = toni.lib.utils.ColorUtils.scaleRGB(0xffff8040, 0.5f);
+                return ol1v3.comparator.api.Checks.result(mid == 0xff7f4020 && dark == 0xff7f4020, Integer.toHexString(mid) + " " + Integer.toHexString(dark));
+            });
+            ol1v3.comparator.api.Checks.register("pose_screen", () -> {
+                Minecraft.getInstance().setScreen(new PoseScreen());
+                return ol1v3.comparator.api.Checks.result(true, "opened");
             });
             ol1v3.comparator.api.Checks.register("resource", () -> ol1v3.comparator.api.Checks.result(
                 "txnilib:selftest minecraft:stone".equals(SelfTest.resource()), SelfTest.resource()));
