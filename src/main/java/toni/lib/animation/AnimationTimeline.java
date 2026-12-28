@@ -1,7 +1,7 @@
 package toni.lib.animation;
 
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import toni.lib.legacy.GuiGraphicsExtractor;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.Mth;
 import toni.lib.utils.ColorUtils;

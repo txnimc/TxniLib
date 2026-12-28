@@ -12,11 +12,7 @@ import toni.lib.utils.VersionUtils;
 
 import java.util.List;
 
-//? if >=1.21 {
-import net.minecraft.network.codec.StreamCodec;
-//?} else {
-/*import toni.lib.networking.codecs.StreamCodec;
-*///?}
+import toni.lib.networking.codecs.StreamCodec;
 
 /**
  * TxniLib using its own API the way a mod built on it does, so the playtests have something to check. Lives in the
