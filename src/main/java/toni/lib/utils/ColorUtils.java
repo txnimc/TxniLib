@@ -50,7 +50,8 @@ public class ColorUtils {
     }
 
     public static int scaleRGB(int color, int scale) {
-        return color(alpha(color), (int) Math.clamp((long)red(color) * (long)scale / 255L, 0L, 255L), (int) Math.clamp((long)green(color) * (long)scale / 255L, 0L, 255L), (int) Math.clamp((long)blue(color) * (long)scale / 255L, 0L, 255L));
+        // clamped as ints (they fit): the game's clamp for longs is missing on a real 1.16.5 server
+        return color(alpha(color), Math.clamp((int)((long)red(color) * (long)scale / 255L), 0, 255), Math.clamp((int)((long)green(color) * (long)scale / 255L), 0, 255), Math.clamp((int)((long)blue(color) * (long)scale / 255L), 0, 255));
     }
 
     public static int greyscale(int color) {
